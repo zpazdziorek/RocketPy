@@ -885,6 +885,14 @@ class _TailPlots(_AeroSurfacePlots):
         pass
 
 
+class _BodyTubePlots(_AeroSurfacePlots):
+    """Class that contains all body tube polts"""
+
+    def draw(self, *, filename=None):
+        """Draws the body tube, not implemented yet"""
+        pass
+
+
 class _AirBrakesPlots(_AeroSurfacePlots):
     """Class that contains all air brakes plots."""
 

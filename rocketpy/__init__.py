@@ -55,6 +55,7 @@ from .rocket import (
     TrapezoidalFin,
     TrapezoidalFins,
     TubeFins,
+    BodyTube,
 )
 from .sensitivity import SensitivityModel
 from .sensors import Accelerometer, Barometer, GnssReceiver, Gyroscope

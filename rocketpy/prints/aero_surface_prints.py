@@ -326,6 +326,21 @@ class _TailPrints(_AeroSurfacePrints):
         print(f"Surface area: {self.aero_surface.surface_area:.6f} m²\n")
 
 
+class _BodyTubePrints(_AeroSurfacePrints):
+    """Class that contains all budy tube prints."""
+
+    def geometry(self):
+        """Prints geometric informations of the Body Tube"""
+        print("Geometric information of the Body Tube:")
+        print("---------------------------------------")
+        print(f"Radius : {self.aero_surface.radius:.3f} m")
+        print(f"Lenght: {self.aero_surface.length:.3f} m")
+        print(f"Reference Radius : {self.aero_surface.rocket_radius:.3f} m")
+        print(f"Wetted area : {self.aero_surface.wetted_area:.4f} m²")
+        print(f"Fineness ratio: {self.aero_surface.fineness_ratio:.2f}")
+        print(f"Roughness: {self.aero_surface.roughness * 1e6:.1f} µm")
+
+
 class _RailButtonsPrints(_AeroSurfacePrints):
     """Class that contains all rail buttons prints."""
 

@@ -1334,6 +1334,35 @@ class Rocket:
         self.add_surfaces(tail, position)
         return tail
 
+    def add_body_tube(
+        self, length, position, radius=None, roughness=None, name="Body Type"
+    ):
+        """Create a body tube and add it to the rocket.
+
+        Parameters
+        ----------
+        length : int, float
+            Length of the body tube in meters.
+        position : int, float
+            Position of the body tube's top (closest to the nose) relative to
+            the rocket's coordinate system.
+        radius : int, float, optional
+            Radius of the body tube in meters. Default is the rocket's radius.
+        roughness : int, float, optional
+            Surface roughness in meters. If None, the BodyTube default is used.
+        name : str, optional
+            Name of the body tube. Default is "Body Tube".
+
+        Returns
+        -------
+        body_tube : BodyTube
+            The created body tube object.
+        """
+        radius = self.radius if radius is None else radius
+        body_tube = BodyTube(length, position, roughness, name)
+        self.add_surfaces(body_tube, position)
+        return body_tube
+
     def add_nose(
         self,
         length,
