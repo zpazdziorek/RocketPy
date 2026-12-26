@@ -44,6 +44,9 @@ class TrapezoidalFins(Fins):
         Fin span in meters.
     TrapezoidalFins.name : string
         Name of fin set.
+    TrapezoidalFins.roughness : float, optional
+        Average surface roughness height of the fins, in meters. If None,
+        defaults to 60e-6 m ("regular paint" finish in OpenRocket).
     TrapezoidalFins.sweep_length : float
         Fins sweep length in meters. By sweep length, understand the axial
         distance between the fin root leading edge and the fin tip leading edge
@@ -101,6 +104,7 @@ class TrapezoidalFins(Fins):
         sweep_angle=None,
         airfoil=None,
         name="Fins",
+        roughness=None,
     ):
         """Initialize TrapezoidalFins class.
 
@@ -149,6 +153,10 @@ class TrapezoidalFins(Fins):
             accepting either "radians" or "degrees".
         name : str
             Name of fin set.
+        roughness : float 
+        TrapezoidalFin.roughness : float, optional
+            Average surface roughness height of the fins, in meters.
+                
 
         Returns
         -------
@@ -163,6 +171,7 @@ class TrapezoidalFins(Fins):
             cant_angle,
             airfoil,
             name,
+            roughness=roughness
         )
 
         self.geometry = _TrapezoidalGeometry(
@@ -248,4 +257,5 @@ class TrapezoidalFins(Fins):
             airfoil=data["airfoil"],
             name=data["name"],
             sweep_length=data.get("sweep_length"),
+            roughness=data.get("roughness"),
         )

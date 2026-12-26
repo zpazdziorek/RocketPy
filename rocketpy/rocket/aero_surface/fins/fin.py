@@ -42,6 +42,9 @@ class Fin(_BaseFin):
         Fin span in meters.
     Fin.name : string
         Name of fin set.
+    Fin.roughness : float
+        Average surface roughness height of the fin. Has units of meters. 
+        Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
     Fin.sweep_length : float
         Fin sweep length in meters. By sweep length, understand the axial
         distance between the fin root leading edge and the fin tip leading edge
@@ -100,6 +103,7 @@ class Fin(_BaseFin):
         cant_angle=0,
         airfoil=None,
         name="Fin",
+        roughness=None
     ):
         """Initialize Fin class.
 
@@ -134,6 +138,8 @@ class Fin(_BaseFin):
             accepting either "radians" or "degrees".
         name : str
             Name of fin.
+        roughness: float 
+            Average surface roughness height of the fin in meters.
         """
         super().__init__(
             name=name,
@@ -142,6 +148,7 @@ class Fin(_BaseFin):
             span=span,
             airfoil=airfoil,
             cant_angle=cant_angle,
+            roughness=roughness
         )
 
         # Store values
@@ -451,6 +458,7 @@ class Fin(_BaseFin):
             "cant_angle": self.cant_angle,
             "airfoil": airfoil,
             "name": self.name,
+            "roughness" : self.roughness,
         }
 
         if kwargs.get("include_outputs", False):

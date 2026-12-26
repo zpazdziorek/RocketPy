@@ -3,9 +3,7 @@ import numpy as np
 from rocketpy.mathutils.function import Function
 from rocketpy.plots.aero_surface_plots import _BodyTubePlots
 from rocketpy.prints.aero_surface_prints import _BodyTubePrints
-from .aero_surface import AeroSurface
-
-DEFAULT_ROUGHNESS = 60e-6  # In OpenRocket normal paint is 60e-6
+from .aero_surface import AeroSurface, DEFAULT_ROUGHNESS 
 
 
 class BodyTube(AeroSurface):
@@ -28,7 +26,7 @@ class BodyTube(AeroSurface):
         Has units of meters.
     BodyTube.roughness : int, float
         Average surface roughness height of the body tube. Has units of meters.
-        Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket
+        Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
     BodyTube.name : str
         Name of the body tube.
     BodyTube.wetted_area : float
@@ -185,6 +183,6 @@ class BodyTube(AeroSurface):
             length=data["length"],
             radius=data["radius"],
             rocket_radius=data["rocket_radius"],
-            roughness=data["roughness"],
+            roughness=data.get("roughness"),
             name=data["name"],
         )

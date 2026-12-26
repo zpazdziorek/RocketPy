@@ -41,6 +41,9 @@ class FreeFormFin(Fin):
         Fin span in meters.
     FreeFormFin.name : string
         Name of fin set.
+    FreeFromFin.roughness : float
+        Average surface roughness height of the fin, in meters. If None,
+        defaults to 60e-6 m ("regular paint" finish in OpenRocket).
     FreeFormFin.rocket_diameter : float
         Reference diameter of the rocket, in meters.
     FreeFormFin.reference_area : float
@@ -91,6 +94,7 @@ class FreeFormFin(Fin):
         cant_angle=0,
         airfoil=None,
         name="Free Form Fin",
+        roughness=None,
     ):
         """Initialize FreeFormFin class.
 
@@ -143,6 +147,7 @@ class FreeFormFin(Fin):
             cant_angle,
             airfoil,
             name,
+            roughness=roughness
         )
 
         self.geometry = _FreeFormGeometry(self, shape_points)
@@ -189,4 +194,5 @@ class FreeFormFin(Fin):
             cant_angle=data["cant_angle"],
             airfoil=data["airfoil"],
             name=data["name"],
+            roughness=data.get("roughness"),
         )

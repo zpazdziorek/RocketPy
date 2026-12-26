@@ -4,7 +4,7 @@ from rocketpy.mathutils.function import Function
 from rocketpy.plots.aero_surface_plots import _TailPlots
 from rocketpy.prints.aero_surface_prints import _TailPrints
 
-from .aero_surface import AeroSurface
+from .aero_surface import AeroSurface, DEFAULT_ROUGHNESS
 
 
 class Tail(AeroSurface):
@@ -32,6 +32,9 @@ class Tail(AeroSurface):
         meters.
     Tail.name : str
         Name of the tail. Default is 'Tail'.
+    Tail.roughness: float, optional
+        Average surface roughness height of the body tube. Has units of meters.
+        Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
     Tail.cpx : int, float
         x local coordinate of the center of pressure of the tail.
     Tail.cpy : int, float
@@ -53,7 +56,7 @@ class Tail(AeroSurface):
         Surface area of the tail. Has the unit of meters squared.
     """
 
-    def __init__(self, top_radius, bottom_radius, length, rocket_radius, name="Tail"):
+    def __init__(self, top_radius, bottom_radius, length, rocket_radius, name="Tail", roughness=None):
         """Initializes the tail object by computing and storing the most
         important values.
 
@@ -71,6 +74,10 @@ class Tail(AeroSurface):
             The reference rocket radius used for lift coefficient normalization.
         name : str
             Name of the tail. Default is 'Tail'.
+        roughness : float, optional
+            Average surface roughness height of the body tube. Has units of meters.
+            Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
+
 
         Returns
         -------
@@ -82,6 +89,7 @@ class Tail(AeroSurface):
         self._bottom_radius = bottom_radius
         self._length = length
         self._rocket_radius = rocket_radius
+        self._roughness = DEFAULT_ROUGHNESS if roughness is None else roughness
 
         self.evaluate_geometrical_parameters()
         self.evaluate_lift_coefficient()
@@ -130,6 +138,12 @@ class Tail(AeroSurface):
     def rocket_radius(self, value):
         self._rocket_radius = value
         self.evaluate_lift_coefficient()
+    @property
+    def roughness(self):
+        return self._roughness
+    @roughness.setter
+    def roughness(self, value):
+        self._roughness = value
 
     def evaluate_geometrical_parameters(self):
         """Calculates and saves tail's slant length and surface area.
@@ -214,6 +228,7 @@ class Tail(AeroSurface):
             "length": self._length,
             "rocket_radius": self._rocket_radius,
             "name": self.name,
+            "roughness" : self._roughness,
         }
 
         if kwargs.get("include_outputs", False):
@@ -245,4 +260,5 @@ class Tail(AeroSurface):
             length=data["length"],
             rocket_radius=data["rocket_radius"],
             name=data["name"],
+            roughness = data.get("roughness")
         )

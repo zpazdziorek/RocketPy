@@ -2,8 +2,7 @@ import numpy as np
 import pytest 
 
 from rocketpy import BodyTube 
-from rocketpy.rocket.aero_surface.body_tube import DEFAULT_ROUGHNESS
-
+from rocketpy.rocket.aero_surface.aero_surface import DEFAULT_ROUGHNESS
 
 def test_body_tube_wetted_area(calisto_body_tube):
     """Checks that the wetted area equals 2 * pi * radius * length."""

@@ -5,7 +5,7 @@ import numpy as np
 
 from rocketpy.mathutils.function import Function
 
-from ..aero_surface import AeroSurface
+from ..aero_surface import DEFAULT_ROUGHNESS, AeroSurface
 
 
 class _BaseFin(AeroSurface):
@@ -17,7 +17,14 @@ class _BaseFin(AeroSurface):
     """
 
     def __init__(
-        self, name, rocket_radius, root_chord, span, airfoil=None, cant_angle=0
+        self,
+        name,
+        rocket_radius,
+        root_chord,
+        span,
+        airfoil=None,
+        cant_angle=0,
+        roughness=None,
     ):
         """
         Initialize the base fin class.
@@ -36,6 +43,8 @@ class _BaseFin(AeroSurface):
             Tuple containing airfoil data and unit ('degrees' or 'radians').
         cant_angle : float, optional
             Cant angle in degrees.
+        roughness : float, optional
+            Average surface roughness height of the fins, in meters. If None, defaults to 60e-6 m ("regular paint" finish in OpenRocket).
         """
         self.name = name
         self._rocket_radius = rocket_radius
@@ -45,6 +54,7 @@ class _BaseFin(AeroSurface):
         self._cant_angle = cant_angle
         self._cant_angle_rad = math.radians(cant_angle)
         self.geometry = None
+        self._roughness = DEFAULT_ROUGHNESS if roughness is None else roughness
 
         self.reference_area = np.pi * rocket_radius**2
 
@@ -244,6 +254,21 @@ class _BaseFin(AeroSurface):
         """
         self._airfoil = value
         self._update_geometry_chain()
+
+    @property
+    def roughness(self):
+        """Average surface roughness height of the fins in meters.
+
+        Returns
+        -------
+        float
+            Surface roughness in meters.
+        """
+        return self._roughness
+
+    @roughness.setter
+    def roughness(self, value):
+        self._roughness = value
 
     def info(self):
         """Print fin geometry and lift information."""

@@ -7,6 +7,7 @@ from scipy.optimize import fsolve
 from rocketpy.mathutils.function import Function
 from rocketpy.plots.aero_surface_plots import _NoseConePlots
 from rocketpy.prints.aero_surface_prints import _NoseConePrints
+from .aero_surface import DEFAULT_ROUGHNESS, AeroSurface
 
 from .aero_surface import AeroSurface
 
@@ -55,6 +56,9 @@ class NoseCone(AeroSurface):
     NoseCone.name : string
         Nose cone name. Has no impact in simulation, as it is only used to
         display data in a more organized matter.
+    NoseCone.roughness : float, optional 
+         Average surface roughness height of the body tube. Has units of meters.
+         Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
     NoseCone.cp : tuple
         Tuple with the x, y and z local coordinates of the nose cone center of
         pressure. Has units of length and is given in meters.
@@ -90,6 +94,7 @@ class NoseCone(AeroSurface):
         rocket_radius=None,
         power=None,
         name="Nose Cone",
+        roughness = None,
     ):
         """Initializes the nose cone. It is used to define the nose cone
         length, kind, center of pressure and lift coefficient curve.
@@ -126,7 +131,10 @@ class NoseCone(AeroSurface):
         name : str, optional
             Nose cone name. Has no impact in simulation, as it is only used to
             display data in a more organized matter.
-
+        roughness : float, optional
+            Average surface roughness height of the body tube. Has units of meters.
+            Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
+        
         Returns
         -------
         None
@@ -162,6 +170,7 @@ class NoseCone(AeroSurface):
                 )
         self._power = power
         self.kind = kind
+        self._roughness = DEFAULT_ROUGHNESS if roughness is None else roughness
 
         self.evaluate_lift_coefficient()
         self.evaluate_center_of_pressure()
@@ -322,6 +331,14 @@ class NoseCone(AeroSurface):
         self.evaluate_center_of_pressure()
         self.evaluate_geometrical_parameters()
         self.evaluate_nose_shape()
+
+    @property
+    def roughness(self):
+        return self._roughness
+        
+    @roughness.setter
+    def roughness(self, value):
+        self._roughness = value
 
     @property
     def bluffness(self):
@@ -553,6 +570,7 @@ class NoseCone(AeroSurface):
             "_rocket_radius": self._rocket_radius,
             "_power": self._power,
             "name": self.name,
+            "_roughness" : self._roughness,
         }
         if kwargs.get("include_outputs", False):
             clalpha = self.clalpha
@@ -578,4 +596,5 @@ class NoseCone(AeroSurface):
             rocket_radius=data["_rocket_radius"],
             power=data["_power"],
             name=data["name"],
+            roughness = data.get("_roughness"),
         )

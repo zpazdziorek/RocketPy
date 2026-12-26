@@ -42,6 +42,9 @@ class FreeFormFins(Fins):
         Fin span in meters.
     FreeFormFins.name : string
         Name of fin set.
+    FreeFromFins.roughness : float, optional
+        Average surface roughness height of the fins. Has units of meters.
+        Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
     FreeFormFins.rocket_diameter : float
         Reference diameter of the rocket, in meters.
     FreeFormFins.reference_area : float
@@ -92,6 +95,7 @@ class FreeFormFins(Fins):
         cant_angle=0,
         airfoil=None,
         name="Fins",
+        roughness = None,
     ):
         """Initialize FreeFormFins class.
 
@@ -127,6 +131,8 @@ class FreeFormFins(Fins):
             accepting either "radians" or "degrees".
         name : str
             Name of fin set.
+        roughness : float, optional
+            Average surface roughness height of the fins. Has units of meters.
 
         Returns
         -------
@@ -142,6 +148,7 @@ class FreeFormFins(Fins):
             cant_angle,
             airfoil,
             name,
+            roughness=roughness
         )
 
         self.geometry = _FreeFormGeometry(self, shape_points)
@@ -187,4 +194,5 @@ class FreeFormFins(Fins):
             cant_angle=data["cant_angle"],
             airfoil=data["airfoil"],
             name=data["name"],
+            roughness=data.get("roughness"),
         )

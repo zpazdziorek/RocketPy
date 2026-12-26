@@ -1288,7 +1288,7 @@ class Rocket:
             self._controllers.append(controllers)
 
     def add_tail(
-        self, top_radius, bottom_radius, length, position, radius=None, name="Tail"
+        self, top_radius, bottom_radius, length, position, radius=None, name="Tail",roughness=None,
     ):
         """Create a new tail or rocket diameter change, storing its
         parameters as part of the aerodynamic_surfaces list. Its
@@ -1317,6 +1317,9 @@ class Rocket:
             be used.
         name : string
             Tail name. Default is "Tail".
+        roughness : float, optional
+            Average surface roughness height of the tail, in meters. If None,
+            defaults to 60e-6 m ("regular paint" finish in OpenRocket).
 
         See Also
         --------
@@ -1330,7 +1333,7 @@ class Rocket:
         # Modify reference radius if not provided
         radius = self.radius if radius is None else radius
         # Create tail, adds it to the rocket and returns it
-        tail = Tail(top_radius, bottom_radius, length, radius, name)
+        tail = Tail(top_radius, bottom_radius, length, radius, name, roughness=roughness)
         self.add_surfaces(tail, position)
         return tail
 
@@ -1372,6 +1375,7 @@ class Rocket:
         power=None,
         name="Nose Cone",
         base_radius=None,
+        roughness=None
     ):
         """Creates a nose cone, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position
@@ -1400,6 +1404,9 @@ class Rocket:
         base_radius : int, float, optional
             Nose cone base radius in meters. If not given, the rocket radius
             will be used.
+        roughness : float, optional
+            Average surface roughness height of the nose cone, in meters. If None,
+            defaults to 60e-6 m ("regular paint" finish in OpenRocket).
 
         See Also
         --------
@@ -1418,6 +1425,7 @@ class Rocket:
             bluffness=bluffness,
             power=power,
             name=name,
+            roughness=roughness,
         )
         self.add_surfaces(nose, position)
         return nose
@@ -1447,6 +1455,7 @@ class Rocket:
         radius=None,
         airfoil=None,
         name="Fins",
+        roughness=None,
     ):
         """Create a trapezoidal fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1507,6 +1516,9 @@ class Rocket:
             return the lift coefficient at that angle of attack.
             The tuple's second item is the unit of the angle of attack,
             accepting either "radians" or "degrees".
+        roughness : float, optional
+            Average surface roughness height of the fins, in meters. If None,
+            defaults to 60e-6 m ("regular paint" finish in OpenRocket).
 
         Returns
         -------
@@ -1538,6 +1550,7 @@ class Rocket:
             sweep_angle,
             airfoil,
             name,
+            roughness=roughness,
         )
 
         # Add fin set to the list of aerodynamic surfaces
@@ -1554,6 +1567,7 @@ class Rocket:
         radius=None,
         airfoil=None,
         name="Fins",
+        roughness=None,
     ):
         """Create an elliptical fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1598,6 +1612,9 @@ class Rocket:
             return the lift coefficient at that angle of attack.
             The tuple's second item is the unit of the angle of attack,
             accepting either "radians" or "degrees".
+        roughness : float, optional
+            Average surface roughness height of the fins, in meters. If None,
+            defaults to 60e-6 m ("regular paint" finish in OpenRocket).
 
         See Also
         --------
@@ -1619,7 +1636,9 @@ class Rocket:
             )
 
         radius = radius if radius is not None else self.radius
-        fin_set = EllipticalFins(n, root_chord, span, radius, cant_angle, airfoil, name)
+        fin_set = EllipticalFins(
+            n, root_chord, span, radius, cant_angle, airfoil, name, roughness=roughness
+        )
         self.add_surfaces(fin_set, position)
         return fin_set
 
@@ -1632,6 +1651,7 @@ class Rocket:
         radius=None,
         airfoil=None,
         name="Fins",
+        roughness=None,
     ):
         """Create a free form fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1678,6 +1698,9 @@ class Rocket:
             return the lift coefficient at that angle of attack.
             The tuple's second item is the unit of the angle of attack,
             accepting either "radians" or "degrees".
+        roughness : float, optional
+            Average surface roughness height of the fins, in meters. If None,
+            defaults to 60e-6 m ("regular paint" finish in OpenRocket).
 
         Returns
         -------
@@ -1704,6 +1727,7 @@ class Rocket:
             cant_angle,
             airfoil,
             name,
+            roughness=roughness,
         )
 
         # Add fin set to the list of aerodynamic surfaces

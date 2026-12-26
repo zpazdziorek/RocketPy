@@ -42,6 +42,9 @@ class EllipticalFins(Fins):
         Fin span in meters.
     EllipticalFins.name : string
         Name of fin set.
+     EllipticalFins.roughness : float, optional
+        Average surface roughness height of the fins, in meters. If None,
+        defaults to 60e-6 m ("regular paint" finish in OpenRocket).
     EllipticalFins.sweep_length : float
         Fins sweep length in meters. By sweep length, understand the axial
         distance between the fin root leading edge and the fin tip leading edge
@@ -96,6 +99,7 @@ class EllipticalFins(Fins):
         cant_angle=0,
         airfoil=None,
         name="Fins",
+        roughness=None
     ):
         """Initialize EllipticalFins class.
 
@@ -142,6 +146,8 @@ class EllipticalFins(Fins):
             accepting either "radians" or "degrees".
         name : str
             Name of fin set.
+        roughness : float 
+            Average surface roughness height of the fin, in meters.
 
         Returns
         -------
@@ -156,6 +162,7 @@ class EllipticalFins(Fins):
             cant_angle,
             airfoil,
             name,
+            roughness=roughness
         )
 
         self.geometry = _EllipticalGeometry(self)
@@ -198,4 +205,5 @@ class EllipticalFins(Fins):
             cant_angle=data["cant_angle"],
             airfoil=data["airfoil"],
             name=data["name"],
+            roughness=data.get("roughness"),
         )
