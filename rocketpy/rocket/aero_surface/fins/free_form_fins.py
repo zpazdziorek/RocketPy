@@ -42,9 +42,16 @@ class FreeFormFins(Fins):
         Fin span in meters.
     FreeFormFins.name : string
         Name of fin set.
-    FreeFromFins.roughness : float, optional
+    FreeFormFins.roughness : float, optional
         Average surface roughness height of the fins. Has units of meters.
         Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
+    FreeFormFins.thickness : int, float, optional
+        Fins thickness in meters. Used in skin friction and pressure drag calculations. 
+        If None, defaults to 0.003 m (OpenRocket default).
+    FreeFormFins.cross_section : str, optional
+        Shape of the fins cross section. Can be "square", "rounded" or
+        "airfoil" (case insensitive). Determines the leading and trailing
+        edge drag. If None, defaults to "square" (OpenRocket default).
     FreeFormFins.rocket_diameter : float
         Reference diameter of the rocket, in meters.
     FreeFormFins.reference_area : float
@@ -96,6 +103,8 @@ class FreeFormFins(Fins):
         airfoil=None,
         name="Fins",
         roughness = None,
+        thickness=None,
+        cross_section=None
     ):
         """Initialize FreeFormFins class.
 
@@ -133,6 +142,11 @@ class FreeFormFins(Fins):
             Name of fin set.
         roughness : float, optional
             Average surface roughness height of the fins. Has units of meters.
+        thickness : int, float 
+            Fins thickness in meters. Used in skin friction and pressure drag calculations. 
+        cross_section : str 
+            Shape of the fins cross section. Can be "square", "rounded" or "airfoil" (case insensitive).
+            Determines the leading and trailing edge drag.
 
         Returns
         -------
@@ -148,7 +162,9 @@ class FreeFormFins(Fins):
             cant_angle,
             airfoil,
             name,
-            roughness=roughness
+            roughness=roughness,
+            thickness=thickness,
+            cross_section=cross_section
         )
 
         self.geometry = _FreeFormGeometry(self, shape_points)
@@ -195,4 +211,6 @@ class FreeFormFins(Fins):
             airfoil=data["airfoil"],
             name=data["name"],
             roughness=data.get("roughness"),
+            thickness=data.get("thickness"),
+            cross_section=data.get("cross_section")
         )

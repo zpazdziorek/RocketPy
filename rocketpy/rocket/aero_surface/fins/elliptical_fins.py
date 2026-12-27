@@ -45,6 +45,13 @@ class EllipticalFins(Fins):
      EllipticalFins.roughness : float, optional
         Average surface roughness height of the fins, in meters. If None,
         defaults to 60e-6 m ("regular paint" finish in OpenRocket).
+    EllipticalFins.thickness : int, float, optional
+        Fins thickness in meters. Used in skin friction and pressure drag calculations.
+        If None, defaults to 0.003 m (OpenRocket default).
+    EllipticalFins.cross_section : str, optional
+        Shape of the fins cross section. Can be "square", "rounded" or
+        "airfoil" (case insensitive). Determines the leading and trailing
+        edge drag. If None, defaults to "square" (OpenRocket default).
     EllipticalFins.sweep_length : float
         Fins sweep length in meters. By sweep length, understand the axial
         distance between the fin root leading edge and the fin tip leading edge
@@ -99,7 +106,9 @@ class EllipticalFins(Fins):
         cant_angle=0,
         airfoil=None,
         name="Fins",
-        roughness=None
+        roughness=None,
+        thickness=None,
+        cross_section=None,
     ):
         """Initialize EllipticalFins class.
 
@@ -146,9 +155,13 @@ class EllipticalFins(Fins):
             accepting either "radians" or "degrees".
         name : str
             Name of fin set.
-        roughness : float 
+        roughness : float
             Average surface roughness height of the fin, in meters.
-
+        thickness : int, float
+            Fins thickness in meters. Used in skin friction and pressure drag calculations.
+        cross_section : str
+            Shape of the fin cross section. Can be "square", "rounded" or "airfoil" (case insensitive).
+            Determines the leading and trailing edge drag.
         Returns
         -------
         None
@@ -162,7 +175,9 @@ class EllipticalFins(Fins):
             cant_angle,
             airfoil,
             name,
-            roughness=roughness
+            roughness=roughness,
+            thickness=thickness,
+            cross_section=cross_section,
         )
 
         self.geometry = _EllipticalGeometry(self)
@@ -206,4 +221,6 @@ class EllipticalFins(Fins):
             airfoil=data["airfoil"],
             name=data["name"],
             roughness=data.get("roughness"),
+            thickness=data.get("thickness"),
+            cross_section=data.get("cross_section"),
         )

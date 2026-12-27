@@ -44,6 +44,13 @@ class Fins(_BaseFin):
     Fins.roughness : float, optional
         Average surface roughness height of the fins. Has units of meters.
         Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
+    Fins.thickness : int, float, optional
+        Fins thickness in meters. Used in skin friction and pressure drag calculations. 
+        If None, defaults to 0.003 m (OpenRocket default).
+    Fins.cross_section : str, optional
+        Shape of the fins cross section. Can be "square", "rounded" or
+        "airfoil" (case insensitive). Determines the leading and trailing
+        edge drag. If None, defaults to "square" (OpenRocket default).
     Fins.sweep_length : float
         Fins sweep length in meters. By sweep length, understand the axial
         distance between the fin root leading edge and the fin tip leading edge
@@ -102,7 +109,9 @@ class Fins(_BaseFin):
         cant_angle=0,
         airfoil=None,
         name="Fins",
-        roughness = None
+        roughness=None,
+        thickness=None,
+        cross_section=None,
     ):
         """Initialize Fins class.
 
@@ -137,6 +146,12 @@ class Fins(_BaseFin):
             Name of fin set.
         roughness : float 
             Average surface roughness height of the fins in meters.
+        thickness : int, float
+            Fins thickness in meters. Used in skin friction and pressure drag calculations. 
+        cross_section : str
+            Shape of the fins cross section. Can be "square", "rounded" or "airfoil" (case insensitive).
+            Determines the leading and trailing edge drag.
+
         """
         super().__init__(
             name=name,
@@ -145,7 +160,9 @@ class Fins(_BaseFin):
             span=span,
             airfoil=airfoil,
             cant_angle=cant_angle,
-            roughness = roughness
+            roughness = roughness,
+            thickness=thickness,
+            cross_section=cross_section,
         )
 
         # Store values
@@ -340,6 +357,8 @@ class Fins(_BaseFin):
             "airfoil": airfoil,
             "name": self.name,
             "roughness" : self.roughness,
+            "thickness" : self.thickness,
+            "cross_section" : self.cross_section,
         }
 
         if kwargs.get("include_outputs", False):

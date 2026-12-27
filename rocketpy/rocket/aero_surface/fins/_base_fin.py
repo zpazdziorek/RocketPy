@@ -6,7 +6,9 @@ import numpy as np
 from rocketpy.mathutils.function import Function
 
 from ..aero_surface import DEFAULT_ROUGHNESS, AeroSurface
-
+DEFAULT_FIN_THICKNESS = 0.003
+DEFAULT_FIN_CROSS_SECTION = "square"
+FIN_CROSS_SECTIONS = ("square", "rounded", "airfoil")
 
 class _BaseFin(AeroSurface):
     """
@@ -25,6 +27,8 @@ class _BaseFin(AeroSurface):
         airfoil=None,
         cant_angle=0,
         roughness=None,
+        thickness=None,
+        cross_section=None
     ):
         """
         Initialize the base fin class.
@@ -45,6 +49,12 @@ class _BaseFin(AeroSurface):
             Cant angle in degrees.
         roughness : float, optional
             Average surface roughness height of the fins, in meters. If None, defaults to 60e-6 m ("regular paint" finish in OpenRocket).
+        thickness : int, float, optional
+            Fin thickness in meters. Used in skin fraction and pressure drag calculations. If None, defaults to 0.003 m (OpenRocket default.)
+        cross_seciton : str, optional
+            Shape of the fin cross section. Can be "square", "rounded" or "airfoil" (case insensitive). Determines the leading and trialing edge drag.
+            If None, defaults to "square" (OpenRocket default).
+
         """
         self.name = name
         self._rocket_radius = rocket_radius
@@ -55,6 +65,8 @@ class _BaseFin(AeroSurface):
         self._cant_angle_rad = math.radians(cant_angle)
         self.geometry = None
         self._roughness = DEFAULT_ROUGHNESS if roughness is None else roughness
+        self._thickness = DEFAULT_FIN_THICKNESS if thickness is None else thickness
+        self._cross_section = self._validate_cross_section(DEFAULT_FIN_CROSS_SECTION if cross_section is None else cross_section)
 
         self.reference_area = np.pi * rocket_radius**2
 
@@ -270,6 +282,52 @@ class _BaseFin(AeroSurface):
     def roughness(self, value):
         self._roughness = value
 
+    @property
+    def thickness(self):
+        """Fin thickness in meters.
+        
+        Returns
+        -------
+        float 
+            Fin thickness in meters.
+        """
+        return self._thickness
+
+    @thickness.setter
+    def thickness(self, value):
+        """Set fin thickness.
+        
+        Parameters
+        ----------
+        value : float 
+            Fin thickness in meters.
+        """
+        self._thickness = value 
+    @property
+    def cross_section(self):
+        """Shape of the fin cross section.
+        
+        Returns
+        -------
+        str
+            Either "square", "rounded" or "airfoil"
+        """
+        return self._cross_section
+    @cross_section.setter
+    def cross_section(self, value):
+        """Set the fin cross section shape.
+        
+        Parameters
+        ---------
+        value : str 
+            Either "square", "rounded" or "airfoil" (case insensitive).
+        
+        Raises
+        ------
+        ValueError
+            If the cross section is not one of the supported shapes.
+        """
+        self._cross_section = self._validate_cross_section(value)
     def info(self):
         """Print fin geometry and lift information."""
         self.prints.geometry()
@@ -367,3 +425,32 @@ class _BaseFin(AeroSurface):
     @abstractmethod
     def draw(self):
         """Draw or render the fin."""
+
+    @staticmethod
+    def _validate_cross_section(cross_section):
+        """Normalize and validate a fin cross section name.
+        
+        Parameteres 
+        ----------
+        cross_section : str 
+            Name of the cross section shape (case insensitive).
+        
+        Returns
+        -------
+        str 
+            The cross section name in lowercase.
+
+        Raises 
+        ------
+        ValueError
+            If the cross section is not one of the FIN_CROSS_SECTIONS.
+        """
+        if (
+            not isinstance(cross_section, str)
+            or cross_section.lower() not in FIN_CROSS_SECTIONS
+        ):
+            raise ValueError(
+                f"Invalid fin cross section '{cross_section}'."
+                f"Must be one of {FIN_CROSS_SECTIONS}"
+            )
+        return cross_section.lower()

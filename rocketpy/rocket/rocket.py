@@ -1456,6 +1456,8 @@ class Rocket:
         airfoil=None,
         name="Fins",
         roughness=None,
+        thickness=None,
+        cross_section=None
     ):
         """Create a trapezoidal fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1519,6 +1521,13 @@ class Rocket:
         roughness : float, optional
             Average surface roughness height of the fins, in meters. If None,
             defaults to 60e-6 m ("regular paint" finish in OpenRocket).
+        thickness : int, float, optional 
+            Fins thickness in meters. Used in skin friction and pressure drag
+            calculations. If None, defaults to 0.003 m (OpenRocket default).
+        cross_section : str, optional
+            Shape of the fins cross section. Can be "square", "rounded" or
+            "airfoil" (case insensitive). Determines the leading and trailing
+            edge drag. If None, defaults to "square" (OpenRocket default).
 
         Returns
         -------
@@ -1551,6 +1560,8 @@ class Rocket:
             airfoil,
             name,
             roughness=roughness,
+            thickness=thickness,
+            cross_section=cross_section
         )
 
         # Add fin set to the list of aerodynamic surfaces
@@ -1568,6 +1579,8 @@ class Rocket:
         airfoil=None,
         name="Fins",
         roughness=None,
+        thickness=None,
+        cross_section=None
     ):
         """Create an elliptical fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1615,6 +1628,14 @@ class Rocket:
         roughness : float, optional
             Average surface roughness height of the fins, in meters. If None,
             defaults to 60e-6 m ("regular paint" finish in OpenRocket).
+        thickness : int, float, optional 
+            Fins thickness in meters. Used in skin friction and pressure drag
+            calculations. If None, defaults to 0.003 m (OpenRocket default).
+        cross_section : str, optional
+            Shape of the fins cross section. Can be "square", "rounded" or
+            "airfoil" (case insensitive). Determines the leading and trailing
+            edge drag. If None, defaults to "square" (OpenRocket default).
+        
 
         See Also
         --------
@@ -1637,7 +1658,7 @@ class Rocket:
 
         radius = radius if radius is not None else self.radius
         fin_set = EllipticalFins(
-            n, root_chord, span, radius, cant_angle, airfoil, name, roughness=roughness
+            n, root_chord, span, radius, cant_angle, airfoil, name, roughness=roughness, thickness=thickness, cross_section=cross_section
         )
         self.add_surfaces(fin_set, position)
         return fin_set
@@ -1652,6 +1673,8 @@ class Rocket:
         airfoil=None,
         name="Fins",
         roughness=None,
+        thickness=None,
+        cross_section=None
     ):
         """Create a free form fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1701,6 +1724,14 @@ class Rocket:
         roughness : float, optional
             Average surface roughness height of the fins, in meters. If None,
             defaults to 60e-6 m ("regular paint" finish in OpenRocket).
+        thickness : int, float, optional 
+            Fins thickness in meters. Used in skin friction and pressure drag
+            calculations. If None, defaults to 0.003 m (OpenRocket default).
+        cross_section : str, optional
+            Shape of the fins cross section. Can be "square", "rounded" or
+            "airfoil" (case insensitive). Determines the leading and trailing
+            edge drag. If None, defaults to "square" (OpenRocket default).
+        
 
         Returns
         -------
@@ -1728,6 +1759,8 @@ class Rocket:
             airfoil,
             name,
             roughness=roughness,
+            thickness=thickness,
+            cross_section=cross_section
         )
 
         # Add fin set to the list of aerodynamic surfaces

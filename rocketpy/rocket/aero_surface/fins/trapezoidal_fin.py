@@ -48,6 +48,13 @@ class TrapezoidalFin(Fin):
     TrapezoidalFin.roughness : float, optional
         Average surface roughness height of the fin, in meters. If None,
         defaults to 60e-6 m ("regular paint" finish in OpenRocket).
+    TrapezoidalFin.thickness : int, float, optional
+        Fin thickness in meters. Used in skin friction and pressure drag calculations. 
+        If None, defaults to 0.003 m (OpenRocket default).
+    TrapezoidalFin.cross_section
+        Shape of the fin cross section. Can be "square", "rounded" or
+        "airfoil" (case insensitive). Determines the leading and trailing
+        edge drag. If None, defaults to "square" (OpenRocket default).
     TrapezoidalFin.sweep_length : float
         Fins sweep length in meters. By sweep length, understand the axial
         distance between the fin root leading edge and the fin tip leading edge
@@ -98,6 +105,8 @@ class TrapezoidalFin(Fin):
         airfoil=None,
         name="Trapezoidal Fin",
         roughness=None,
+        thickness=None,
+        cross_section=None
     ):
         """Initializes the TrapezoidalFin class.
 
@@ -150,6 +159,11 @@ class TrapezoidalFin(Fin):
             Name of the trapezoidal fin.
         roughness: float
             Average surface roughness of the fin, in meters.
+        thickness: int, float 
+             Fin thickness in meters. Used in skin friction and pressure drag calculations. 
+        cross_section : str 
+            Shape of the fin cross section. Can be "square", "rounded" or "airfoil" (case insensitive). 
+            Determines the leading and trailing edge drag.
         """
         super().__init__(
             angular_position,
@@ -159,7 +173,9 @@ class TrapezoidalFin(Fin):
             cant_angle,
             airfoil,
             name,
-            roughness=roughness
+            roughness=roughness,
+            thickness=thickness,
+            cross_section=cross_section
         )
 
         self.geometry = _TrapezoidalGeometry(
@@ -247,4 +263,6 @@ class TrapezoidalFin(Fin):
             airfoil=data["airfoil"],
             name=data["name"],
             roughness=data.get("roughness"),
+            thickness=data.get("thickness"),
+            cross_section=data.get("cross_section")
         )
