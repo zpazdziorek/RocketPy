@@ -21,6 +21,7 @@ from rocketpy.plots.rocket_plots import _RocketPlots
 from rocketpy.prints.rocket_prints import _RocketPrints
 from rocketpy.rocket.aero_surface import (
     AirBrakes,
+    BodyTube,
     EllipticalFins,
     Fins,
     NoseCone,
@@ -1351,6 +1352,8 @@ class Rocket:
             the rocket's coordinate system.
         radius : int, float, optional
             Radius of the body tube in meters. Default is the rocket's radius.
+        rocket_radius : int, float 
+            The reference rocket radius used for lift coefficient normalization, in meters.
         roughness : int, float, optional
             Surface roughness in meters. If None, the BodyTube default is used.
         name : str, optional
@@ -1362,7 +1365,13 @@ class Rocket:
             The created body tube object.
         """
         radius = self.radius if radius is None else radius
-        body_tube = BodyTube(length, position, roughness, name)
+        body_tube = BodyTube(
+            length=length,
+            radius=radius,
+            rocket_radius=self.radius,
+            roughness=roughness,
+            name=name,
+            )
         self.add_surfaces(body_tube, position)
         return body_tube
 
