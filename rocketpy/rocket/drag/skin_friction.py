@@ -1,4 +1,4 @@
-"""Skin friction drag following the OpenRocket 26.11 Barrowman model 
+"""Skin friction drag following the OpenRocket 26.11 Barrowman model
 (BarrowmanDragCalculator, SymmetricComponentCalc and FinSetCalc)."""
 
 import numpy as np

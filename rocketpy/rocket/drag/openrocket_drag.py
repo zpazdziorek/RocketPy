@@ -1,6 +1,6 @@
 """Drag coefficient of a rocket computed from its geometry, following the OpenRocket 26.11 Barrowman drag model."""
 
-import numpy as np 
+import numpy as np
 
 from rocketpy.mathutils.function import Function
 from rocketpy.rocket.aero_surface import BodyTube, NoseCone, Tail
@@ -10,7 +10,14 @@ from rocketpy.rocket.aero_surface.fins.fins import Fins
 from rocketpy.rocket.aero_surface.fins.trapezoidal_fin import TrapezoidalFin
 from rocketpy.rocket.aero_surface.fins.trapezoidal_fins import TrapezoidalFins
 
-from .skin_friction import(
+from .base_drag import (
+    body_base_area,
+    base_drag_coefficient,
+    body_base_drag,
+    fin_base_drag,
+)
+
+from .skin_friction import (
     body_friction_correction,
     body_friction_drag,
     fin_friction_drag,
@@ -19,11 +26,12 @@ from .skin_friction import(
     trapezoidal_mean_aerodynamic_chord,
 )
 
+
 class OpenRocketDrag:
     """Computes the drag coefficient of a rocket from the geometry of its
     aerodynamic surfaces, using the OpenRocket 26.11 Barrowman drag model.
 
-    Currently only skin friction drag is implemented.
+    Currently skin friction and base drag are implemented.
 
     Note
     ----
@@ -42,11 +50,18 @@ class OpenRocketDrag:
     OpenRocketDrag.max_radius : float
         Largest radius of the body components, in meters.
     OpenRocketDrag.body_components : list
-        Body components (nose cones, body tubes and tails) with their wetted
-        areas and roughness, as tuples (component, wetted_area, roughness).
+        Body components (nose cones, body tubes and tails) sorted from the
+        nose to the tail, as tuples (distance_from_nose, component,
+        wetted_area, roughness). ``distance_from_nose`` is only used for
+        sorting and grows towards the tail, whatever the rocket's coordinate
+        system orientation.
     OpenRocketDrag.fin_sets : list
         Fin sets and individual fins, as tuples (fins, n, fin_area,
         mean_aerodynamic_chord).
+    OpenRocketDrag.base_areas : list
+        Exposed aft-facing area of each body component, in square meters, in
+        the same order as ``body_components``. Zero for a component followed
+        by one as wide or wider.
     """
 
     def __init__(self, rocket):
@@ -86,9 +101,10 @@ class OpenRocketDrag:
                 radii.append(self._max_radius(component))
                 self.body_components.append(
                     (
-                    component,
-                    self._wetted_area(component),
-                    component.roughness,
+                        -self.rocket._csys * position.z,
+                        component,
+                        self._wetted_area(component),
+                        component.roughness,
                     )
                 )
             elif isinstance(component, (Fins, Fin)):
@@ -98,18 +114,34 @@ class OpenRocketDrag:
                         component,
                         n,
                         component.Af,
-                        self._mean_aerodynamic_chord(component)
+                        self._mean_aerodynamic_chord(component),
                     )
                 )
-            
+
         if not self.body_components:
             raise ValueError(
-                "The rocket needs at least one nose cone, body tube or tail"
+                "The rocket needs at least one nose cone, body tube or tai "
                 "to compute its drag."
-            ) 
+            )
+        self.body_components.sort(key=lambda item: item[0])
+        self._evaluate_base_areas()
 
         self.length = max(axial_ends) - min(axial_ends)
         self.max_radius = max(radii)
+
+    def _evaluate_base_areas(self):
+        """Compute the exposed aft-facing area of each body component. The
+        body components must already be sorted from the nose to the tail."""
+        self.base_areas = []
+        for i, (_, component, *_) in enumerate(self.body_components):
+            if i + 1 < len(self.body_components):
+                next_fore_radius = self._fore_radius(self.body_components[i + 1][1])
+            else:
+                next_fore_radius = 0.0
+            self.base_areas.append(
+                body_base_area(self._aft_radius(component), next_fore_radius)
+            )
+
 
     @staticmethod
     def _max_radius(component):
@@ -121,6 +153,27 @@ class OpenRocketDrag:
         return max(component.top_radius, component.bottom_radius)
 
     @staticmethod
+    def _fore_radius(component):
+        """Radius of the fore end (closest to the nose) of a body component,
+        in meters.
+        """
+        if isinstance(component, NoseCone):
+            return 0.0
+        if isinstance(component, BodyTube):
+            return component.radius
+        return component.top_radius
+
+    @staticmethod
+    def _aft_radius(component):
+        """Radius of the aft end (closest to the tail) of a body component,
+        in meters."""
+        if isinstance(component, NoseCone):
+            return component._base_radius
+        if isinstance(component, BodyTube):
+            return component.radius
+        return component.bottom_radius
+
+    @staticmethod
     def _wetted_area(component):
         """Wetted area of a body component, in square meters."""
         if isinstance(component, NoseCone):
@@ -130,7 +183,7 @@ class OpenRocketDrag:
 
         r1, r2 = component.top_radius, component.bottom_radius
         slant = np.sqrt((r1 - r2) ** 2 + component.length**2)
-        return np.pi * (r1 + r2) * slant 
+        return np.pi * (r1 + r2) * slant
 
     @staticmethod
     def _mean_aerodynamic_chord(fins):
@@ -178,11 +231,11 @@ class OpenRocketDrag:
         body = body_friction_drag(
             cf_values=[
                 friction_coefficient(mach, reynolds, roughness, self.length)
-                for _, _, roughness in self.body_components
+                for _, _, _, roughness in self.body_components
             ],
-            wetted_areas=[area for _, area, _ in self.body_components],
+            wetted_areas=[area for _, _, area, _ in self.body_components],
             reference_area=self.reference_area,
-            correction=body_friction_correction(self.length, self.max_radius)
+            correction=body_friction_correction(self.length, self.max_radius),
         )
         fins = sum(
             fin_friction_drag(
@@ -195,38 +248,79 @@ class OpenRocketDrag:
                 n=n,
                 reference_area=self.reference_area,
             )
-            for component , n, fin_area, mac in self.fin_sets
+            for component, n, fin_area, mac in self.fin_sets
         )
-        return body + fins 
+        return body + fins
+
+
+    def base_drag(self, mach, nozzle_exit_area=0.0):
+            """Base drag coefficient of the whole rocket: the exposed aft-facing
+            areas of the body components plus the trailing edges of the fins.
+    
+            Parameters
+            ----------
+            mach : float
+                Free stream Mach number.
+            nozzle_exit_area : float, optional
+                Exit area of the thrusting motor nozzle, in square meters. It is
+                removed from the base area of the last body component only, since
+                the exhaust fills that region while the motor is burning. Use 0
+                when the motor is off. Default is 0.
+    
+            Returns
+            -------
+            float
+                Base drag coefficient, referenced to the rocket reference area.
+            """
+            base_cd = base_drag_coefficient(mach)
+            last = len(self.base_areas) - 1
+    
+            total = 0.0
+            for i, base_area in enumerate(self.base_areas):
+                nozzle = nozzle_exit_area if i == last else 0.0
+                total += body_base_drag(base_cd, base_area, self.reference_area, nozzle)
+    
+            for fins, n, _, _ in self.fin_sets:
+                total += fin_base_drag(
+                    base_cd, 
+                    fins.cross_section,
+                    fins.span,
+                    fins.thickness,
+                    n,
+                    self.reference_area,
+                )
+            return total 
+
 
     def __call__(self, alpha, beta, mach, reynolds, pitch_rate, yaw_rate, roll_rate):
-       """Drag coefficient with the 7-argmuent signature used by ``Rocket.power_off_drag_7d`` and ``Rocket.power_on_drag_7d``.
-       
-       Parameters
-        ----------
-        alpha, beta : float
-            Angles of attack and sideslip, in radians. Not used yet.
-        mach : float
-            Free stream Mach number.
-        reynolds : float
-            Reynolds number based on the rocket diameter, as computed by
-            ``Flight``.
-        pitch_rate, yaw_rate, roll_rate : float
-            Angular rates, in rad/s. Not used.
+        """Drag coefficient with the 7-argmuent signature used by ``Rocket.power_off_drag_7d`` and ``Rocket.power_on_drag_7d``.
 
-        Returns
-        -------
-        float
-            Drag coefficient.
-       """
-       return self.friction_drag(mach, self.length_reynolds(reynolds))
+        Parameters
+         ----------
+         alpha, beta : float
+             Angles of attack and sideslip, in radians. Not used yet.
+         mach : float
+             Free stream Mach number.
+         reynolds : float
+             Reynolds number based on the rocket diameter, as computed by
+             ``Flight``.
+         pitch_rate, yaw_rate, roll_rate : float
+             Angular rates, in rad/s. Not used.
+
+         Returns
+         -------
+         float
+             Drag coefficient: skin fricition drag plus base drag.
+        """
+        return self.friction_drag(mach, self.length_reynolds(reynolds)) + self.base_drag(mach)
+
 
     def to_function(self):
         """Return the drag coefficient as a 7-input ``Function``.
-        
-        Returns 
+
+        Returns
         -------
-        Function 
+        Function
             Drag coefficient as a function of alpha, beta, mach, reynolds, pitch_rate, ywa_rate and roll_rate.
         """
         return Function(
@@ -242,3 +336,4 @@ class OpenRocketDrag:
             ],
             ["Drag Coefficient"],
         )
+
