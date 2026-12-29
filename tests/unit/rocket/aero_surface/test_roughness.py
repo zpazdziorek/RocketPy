@@ -14,11 +14,13 @@ SURFACE_FIXTURES = [
     "calisto_free_form_fin",
 ]
 
+
 @pytest.mark.parametrize("fixture_name", SURFACE_FIXTURES)
 def test_default_roughness(request, fixture_name):
     """Checks that every surface uses the default roughness when none is given."""
     surface = request.getfixturevalue(fixture_name)
     assert surface.roughness == pytest.approx(DEFAULT_ROUGHNESS)
+
 
 @pytest.mark.parametrize("fixture_name", SURFACE_FIXTURES)
 def test_roughness_to_dict_from_dict(request, fixture_name):
@@ -30,19 +32,19 @@ def test_roughness_to_dict_from_dict(request, fixture_name):
 
     assert restored.roughness == pytest.approx(20e-6)
 
+
 @pytest.mark.parametrize("fixture_name", SURFACE_FIXTURES)
 def test_from_dict_without_roughness_key(request, fixture_name):
     """Checks that dictionaries saved before roughness existed still load,
     falling back to the default roughness."""
     surface = request.getfixturevalue(fixture_name)
     old_data = {
-        key: value
-        for key, value in surface.to_dict().items()
-        if "roughness" not in key
+        key: value for key, value in surface.to_dict().items() if "roughness" not in key
     }
 
     restored = type(surface).from_dict(old_data)
     assert restored.roughness == pytest.approx(DEFAULT_ROUGHNESS)
+
 
 def test_rocket_add_methods_pass_roughness(calisto_motorless):
     """Checks that the Rocket.add_* methods forward roughnessto the surfaces."""
@@ -58,8 +60,8 @@ def test_rocket_add_methods_pass_roughness(calisto_motorless):
         roughness=2e-6,
     )
     trapezoidal = rocket.add_trapezoidal_fins(
-        n=4, 
-        root_chord=0.12, 
+        n=4,
+        root_chord=0.12,
         tip_chord=0.06,
         span=0.11,
         position=-1.04956,

@@ -6,7 +6,7 @@ from rocketpy.rocket.aero_surface.fins._base_fin import (
     FIN_CROSS_SECTIONS,
 )
 
-FIX_FIXTURES =[
+FIX_FIXTURES = [
     "calisto_trapezoidal_fins",
     "calisto_trapezoidal_fin",
     "elliptical_fin_set",
@@ -15,12 +15,14 @@ FIX_FIXTURES =[
     "calisto_free_form_fin",
 ]
 
+
 @pytest.mark.parametrize("fixture_name", FIX_FIXTURES)
 def test_default_thickness_and_cross_section(request, fixture_name):
     """Checks that fins use the OpenRocket defaults when none are given."""
     fins = request.getfixturevalue(fixture_name)
     assert fins.thickness == pytest.approx(DEFAULT_FIN_THICKNESS)
     assert fins.cross_section == DEFAULT_FIN_CROSS_SECTION
+
 
 @pytest.mark.parametrize("fixture_name", FIX_FIXTURES)
 def test_thickness_and_cross_section_to_dict_from_dict(request, fixture_name):
@@ -33,12 +35,14 @@ def test_thickness_and_cross_section_to_dict_from_dict(request, fixture_name):
 
     assert restored.thickness == pytest.approx(0.005)
     assert restored.cross_section == "airfoil"
+
+
 @pytest.mark.parametrize("fixture_name", FIX_FIXTURES)
 def test_from_dict_without_thickness_and_cross_section(request, fixture_name):
     """Checks that dictionaries saved before these parameters existed still
-     load, falling back to the defaults."""
+    load, falling back to the defaults."""
     fins = request.getfixturevalue(fixture_name)
-    old_data ={
+    old_data = {
         key: value
         for key, value in fins.to_dict().items()
         if key not in ("thickness", "cross_section")
@@ -49,11 +53,13 @@ def test_from_dict_without_thickness_and_cross_section(request, fixture_name):
     assert restored.thickness == pytest.approx(DEFAULT_FIN_THICKNESS)
     assert restored.cross_section == DEFAULT_FIN_CROSS_SECTION
 
+
 @pytest.mark.parametrize("cross_section", ["Rounded", "ROUNDED", "rounded"])
 def test_cross_section_is_case_insensitive(calisto_trapezoidal_fins, cross_section):
     """Checks that the cross section name is stored in lowercase."""
     calisto_trapezoidal_fins.cross_section = cross_section
     assert calisto_trapezoidal_fins.cross_section == "rounded"
+
 
 @pytest.mark.parametrize("cross_section", FIN_CROSS_SECTIONS)
 def test_all_supported_cross_sections(calisto_trapezoidal_fins, cross_section):
@@ -61,11 +67,13 @@ def test_all_supported_cross_sections(calisto_trapezoidal_fins, cross_section):
     calisto_trapezoidal_fins.cross_section = cross_section
     assert calisto_trapezoidal_fins.cross_section == cross_section
 
+
 @pytest.mark.parametrize("cross_section", ["triangle", "", 1, None])
 def test_invalid_cross_section_raises(calisto_trapezoidal_fins, cross_section):
     """Checks that unsupported cross sections raise a ValueError."""
     with pytest.raises(ValueError):
         calisto_trapezoidal_fins.cross_section = cross_section
+
 
 def test_invalid_cross_section_in_constructor_raises(calisto_motorless):
     """Checks that an unsuported cross section is rejected at creation."""
@@ -78,6 +86,7 @@ def test_invalid_cross_section_in_constructor_raises(calisto_motorless):
             position=-1.04956,
             cross_section="triangle",
         )
+
 
 def test_rocket_add_methods_pass_thickness_and_cross_section(calisto_motorless):
     """Checks that the Rocket.add_*_fins method forward thickness and cross section to the fin sets."""

@@ -43,10 +43,10 @@ class Fin(_BaseFin):
     Fin.name : string
         Name of fin set.
     Fin.roughness : float
-        Average surface roughness height of the fin. Has units of meters. 
+        Average surface roughness height of the fin. Has units of meters.
         Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
     Fin.thickness : int, float, optional
-        Fin thickness in meters. Used in skin friction and pressure drag calculations. 
+        Fin thickness in meters. Used in skin friction and pressure drag calculations.
         If None, defaults to 0.003 m (OpenRocket default).
     Fin.cross_section : str, optional
         Shape of the fin cross section. Can be "square", "rounded" or
@@ -147,12 +147,12 @@ class Fin(_BaseFin):
             accepting either "radians" or "degrees".
         name : str
             Name of fin.
-        roughness : float 
+        roughness : float
             Average surface roughness height of the fin in meters.
         thickness : int, float, optional
              Fin thickness in meters. Used in skin friction and pressure drag calculations.
         cross_section : str, optional
-            Shape of the fin cross section. Can be "square", "rounded" or "airfoil" (case insensitive). 
+            Shape of the fin cross section. Can be "square", "rounded" or "airfoil" (case insensitive).
             Determines the leading and trailing edge drag.
         """
         super().__init__(
@@ -474,9 +474,9 @@ class Fin(_BaseFin):
             "cant_angle": self.cant_angle,
             "airfoil": airfoil,
             "name": self.name,
-            "roughness" : self.roughness,
-            "thickness" : self.thickness,
-            "cross_section" : self.cross_section,
+            "roughness": self.roughness,
+            "thickness": self.thickness,
+            "cross_section": self.cross_section,
         }
 
         if kwargs.get("include_outputs", False):

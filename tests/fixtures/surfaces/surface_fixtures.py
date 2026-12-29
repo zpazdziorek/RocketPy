@@ -13,22 +13,25 @@ from rocketpy.rocket.aero_surface import (
     TrapezoidalFins,
 )
 
+
 @pytest.fixture
 def calisto_body_tube():
     """A body tube with the same radius as the Calisto rocket.
-    
-    
-    Returns 
+
+
+    Returns
     -------
-    rocketpy.BodyTube 
+    rocketpy.BodyTube
         A 1 m long body tube with the Calisto rocket radius and the default surface roughness.
     """
     return BodyTube(
-        length = 1.0,
-        radius = 0.0635,
-        rocket_radius = 0.0635,
-        name = "calisto_body_tube",
+        length=1.0,
+        radius=0.0635,
+        rocket_radius=0.0635,
+        name="calisto_body_tube",
     )
+
+
 @pytest.fixture
 def calisto_nose_cone():
     """The nose cone of the Calisto rocket.

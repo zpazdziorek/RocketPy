@@ -56,7 +56,7 @@ class NoseCone(AeroSurface):
     NoseCone.name : string
         Nose cone name. Has no impact in simulation, as it is only used to
         display data in a more organized matter.
-    NoseCone.roughness : float, optional 
+    NoseCone.roughness : float, optional
          Average surface roughness height of the body tube. Has units of meters.
          Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
     NoseCone.cp : tuple
@@ -94,7 +94,7 @@ class NoseCone(AeroSurface):
         rocket_radius=None,
         power=None,
         name="Nose Cone",
-        roughness = None,
+        roughness=None,
     ):
         """Initializes the nose cone. It is used to define the nose cone
         length, kind, center of pressure and lift coefficient curve.
@@ -134,7 +134,7 @@ class NoseCone(AeroSurface):
         roughness : float, optional
             Average surface roughness height of the body tube. Has units of meters.
             Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
-        
+
         Returns
         -------
         None
@@ -335,7 +335,7 @@ class NoseCone(AeroSurface):
     @property
     def roughness(self):
         return self._roughness
-        
+
     @roughness.setter
     def roughness(self, value):
         self._roughness = value
@@ -570,7 +570,7 @@ class NoseCone(AeroSurface):
             "_rocket_radius": self._rocket_radius,
             "_power": self._power,
             "name": self.name,
-            "_roughness" : self._roughness,
+            "_roughness": self._roughness,
         }
         if kwargs.get("include_outputs", False):
             clalpha = self.clalpha
@@ -596,5 +596,5 @@ class NoseCone(AeroSurface):
             rocket_radius=data["_rocket_radius"],
             power=data["_power"],
             name=data["name"],
-            roughness = data.get("_roughness"),
+            roughness=data.get("_roughness"),
         )

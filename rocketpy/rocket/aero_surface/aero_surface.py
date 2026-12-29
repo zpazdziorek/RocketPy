@@ -4,7 +4,8 @@ import numpy as np
 
 from rocketpy.mathutils.vector_matrix import Matrix
 
-DEFAULT_ROUGHNESS = 60e-6 # In OpenRocket normal paint is 60e-6
+DEFAULT_ROUGHNESS = 60e-6  # In OpenRocket normal paint is 60e-6
+
 
 class AeroSurface(ABC):
     """Abstract class used to define aerodynamic surfaces."""

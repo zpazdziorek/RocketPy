@@ -3,7 +3,7 @@ import numpy as np
 from rocketpy.mathutils.function import Function
 from rocketpy.plots.aero_surface_plots import _BodyTubePlots
 from rocketpy.prints.aero_surface_prints import _BodyTubePrints
-from .aero_surface import AeroSurface, DEFAULT_ROUGHNESS 
+from .aero_surface import AeroSurface, DEFAULT_ROUGHNESS
 
 
 class BodyTube(AeroSurface):

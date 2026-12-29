@@ -46,7 +46,7 @@ class FreeFormFins(Fins):
         Average surface roughness height of the fins. Has units of meters.
         Default is 60e-6, which corresponds to the "regular paint" finish in OpenRocket.
     FreeFormFins.thickness : int, float, optional
-        Fins thickness in meters. Used in skin friction and pressure drag calculations. 
+        Fins thickness in meters. Used in skin friction and pressure drag calculations.
         If None, defaults to 0.003 m (OpenRocket default).
     FreeFormFins.cross_section : str, optional
         Shape of the fins cross section. Can be "square", "rounded" or
@@ -102,9 +102,9 @@ class FreeFormFins(Fins):
         cant_angle=0,
         airfoil=None,
         name="Fins",
-        roughness = None,
+        roughness=None,
         thickness=None,
-        cross_section=None
+        cross_section=None,
     ):
         """Initialize FreeFormFins class.
 
@@ -142,9 +142,9 @@ class FreeFormFins(Fins):
             Name of fin set.
         roughness : float, optional
             Average surface roughness height of the fins. Has units of meters.
-        thickness : int, float 
-            Fins thickness in meters. Used in skin friction and pressure drag calculations. 
-        cross_section : str 
+        thickness : int, float
+            Fins thickness in meters. Used in skin friction and pressure drag calculations.
+        cross_section : str
             Shape of the fins cross section. Can be "square", "rounded" or "airfoil" (case insensitive).
             Determines the leading and trailing edge drag.
 
@@ -164,7 +164,7 @@ class FreeFormFins(Fins):
             name,
             roughness=roughness,
             thickness=thickness,
-            cross_section=cross_section
+            cross_section=cross_section,
         )
 
         self.geometry = _FreeFormGeometry(self, shape_points)
@@ -212,5 +212,5 @@ class FreeFormFins(Fins):
             name=data["name"],
             roughness=data.get("roughness"),
             thickness=data.get("thickness"),
-            cross_section=data.get("cross_section")
+            cross_section=data.get("cross_section"),
         )

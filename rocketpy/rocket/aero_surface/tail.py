@@ -56,7 +56,15 @@ class Tail(AeroSurface):
         Surface area of the tail. Has the unit of meters squared.
     """
 
-    def __init__(self, top_radius, bottom_radius, length, rocket_radius, name="Tail", roughness=None):
+    def __init__(
+        self,
+        top_radius,
+        bottom_radius,
+        length,
+        rocket_radius,
+        name="Tail",
+        roughness=None,
+    ):
         """Initializes the tail object by computing and storing the most
         important values.
 
@@ -138,9 +146,11 @@ class Tail(AeroSurface):
     def rocket_radius(self, value):
         self._rocket_radius = value
         self.evaluate_lift_coefficient()
+
     @property
     def roughness(self):
         return self._roughness
+
     @roughness.setter
     def roughness(self, value):
         self._roughness = value
@@ -228,7 +238,7 @@ class Tail(AeroSurface):
             "length": self._length,
             "rocket_radius": self._rocket_radius,
             "name": self.name,
-            "roughness" : self._roughness,
+            "roughness": self._roughness,
         }
 
         if kwargs.get("include_outputs", False):
@@ -260,5 +270,5 @@ class Tail(AeroSurface):
             length=data["length"],
             rocket_radius=data["rocket_radius"],
             name=data["name"],
-            roughness = data.get("roughness")
+            roughness=data.get("roughness"),
         )

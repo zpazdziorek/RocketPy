@@ -6,9 +6,11 @@ import numpy as np
 from rocketpy.mathutils.function import Function
 
 from ..aero_surface import DEFAULT_ROUGHNESS, AeroSurface
+
 DEFAULT_FIN_THICKNESS = 0.003
 DEFAULT_FIN_CROSS_SECTION = "square"
 FIN_CROSS_SECTIONS = ("square", "rounded", "airfoil")
+
 
 class _BaseFin(AeroSurface):
     """
@@ -28,7 +30,7 @@ class _BaseFin(AeroSurface):
         cant_angle=0,
         roughness=None,
         thickness=None,
-        cross_section=None
+        cross_section=None,
     ):
         """
         Initialize the base fin class.
@@ -66,7 +68,9 @@ class _BaseFin(AeroSurface):
         self.geometry = None
         self._roughness = DEFAULT_ROUGHNESS if roughness is None else roughness
         self._thickness = DEFAULT_FIN_THICKNESS if thickness is None else thickness
-        self._cross_section = self._validate_cross_section(DEFAULT_FIN_CROSS_SECTION if cross_section is None else cross_section)
+        self._cross_section = self._validate_cross_section(
+            DEFAULT_FIN_CROSS_SECTION if cross_section is None else cross_section
+        )
 
         self.reference_area = np.pi * rocket_radius**2
 
@@ -285,10 +289,10 @@ class _BaseFin(AeroSurface):
     @property
     def thickness(self):
         """Fin thickness in meters.
-        
+
         Returns
         -------
-        float 
+        float
             Fin thickness in meters.
         """
         return self._thickness
@@ -296,38 +300,41 @@ class _BaseFin(AeroSurface):
     @thickness.setter
     def thickness(self, value):
         """Set fin thickness.
-        
+
         Parameters
         ----------
-        value : float 
+        value : float
             Fin thickness in meters.
         """
-        self._thickness = value 
+        self._thickness = value
+
     @property
     def cross_section(self):
         """Shape of the fin cross section.
-        
+
         Returns
         -------
         str
             Either "square", "rounded" or "airfoil"
         """
         return self._cross_section
+
     @cross_section.setter
     def cross_section(self, value):
         """Set the fin cross section shape.
-        
+
         Parameters
         ---------
-        value : str 
+        value : str
             Either "square", "rounded" or "airfoil" (case insensitive).
-        
+
         Raises
         ------
         ValueError
             If the cross section is not one of the supported shapes.
         """
         self._cross_section = self._validate_cross_section(value)
+
     def info(self):
         """Print fin geometry and lift information."""
         self.prints.geometry()
@@ -429,18 +436,18 @@ class _BaseFin(AeroSurface):
     @staticmethod
     def _validate_cross_section(cross_section):
         """Normalize and validate a fin cross section name.
-        
-        Parameteres 
+
+        Parameteres
         ----------
-        cross_section : str 
+        cross_section : str
             Name of the cross section shape (case insensitive).
-        
+
         Returns
         -------
-        str 
+        str
             The cross section name in lowercase.
 
-        Raises 
+        Raises
         ------
         ValueError
             If the cross section is not one of the FIN_CROSS_SECTIONS.

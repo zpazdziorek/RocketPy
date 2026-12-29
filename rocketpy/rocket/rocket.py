@@ -41,8 +41,11 @@ from rocketpy.tools import (
     find_obj_from_hash,
     parallel_axis_theorem_from_com,
 )
+from rocketpy.rocket.drag.openrocket_drag import OpenRocketDrag
 
 logger = logging.getLogger(__name__)
+
+DRAG_MODELS = ("openrocket",)
 
 
 # pylint: disable=too-many-instance-attributes, too-many-public-methods, too-many-instance-attributes
@@ -182,6 +185,9 @@ class Rocket:
         Rocket's drag coefficient with motor off as a function of Mach number.
     Rocket.power_on_drag_by_mach : Function
         Rocket's drag coefficient with motor on as a function of Mach number.
+    Rocket.drag_model : OpenRocketDrag or None
+        Geometry-based drag model set with ``set_drag_model``. None if the
+        drag coefficients given in the constructor are used.
     Rocket.rail_buttons : RailButtons
         RailButtons object containing the rail buttons information.
     Rocket.motor : Motor
@@ -424,7 +430,8 @@ class Rocket:
         # Public API attributes: keep as Function (Mach-only) for backward compatibility
         self.power_off_drag = self.power_off_drag_by_mach
         self.power_on_drag = self.power_on_drag_by_mach
-
+        # Geometry-based drag model, set with set_drag_model()
+        self.drag_model = None
         # Create a, possibly, temporary empty motor
         # self.motors = Components()  # currently unused, only 1 motor is supported
         self.add_motor(motor=EmptyMotor(), position=0)
@@ -1267,6 +1274,7 @@ class Rocket:
 
         self.evaluate_center_of_pressure()
         self.evaluate_stability_margin()
+        self.update_drag_model()
         self._invalidate_static_margin()
 
     def _add_controllers(self, controllers):
@@ -1289,7 +1297,14 @@ class Rocket:
             self._controllers.append(controllers)
 
     def add_tail(
-        self, top_radius, bottom_radius, length, position, radius=None, name="Tail",roughness=None,
+        self,
+        top_radius,
+        bottom_radius,
+        length,
+        position,
+        radius=None,
+        name="Tail",
+        roughness=None,
     ):
         """Create a new tail or rocket diameter change, storing its
         parameters as part of the aerodynamic_surfaces list. Its
@@ -1334,7 +1349,9 @@ class Rocket:
         # Modify reference radius if not provided
         radius = self.radius if radius is None else radius
         # Create tail, adds it to the rocket and returns it
-        tail = Tail(top_radius, bottom_radius, length, radius, name, roughness=roughness)
+        tail = Tail(
+            top_radius, bottom_radius, length, radius, name, roughness=roughness
+        )
         self.add_surfaces(tail, position)
         return tail
 
@@ -1352,7 +1369,7 @@ class Rocket:
             the rocket's coordinate system.
         radius : int, float, optional
             Radius of the body tube in meters. Default is the rocket's radius.
-        rocket_radius : int, float 
+        rocket_radius : int, float
             The reference rocket radius used for lift coefficient normalization, in meters.
         roughness : int, float, optional
             Surface roughness in meters. If None, the BodyTube default is used.
@@ -1371,7 +1388,7 @@ class Rocket:
             rocket_radius=self.radius,
             roughness=roughness,
             name=name,
-            )
+        )
         self.add_surfaces(body_tube, position)
         return body_tube
 
@@ -1384,7 +1401,7 @@ class Rocket:
         power=None,
         name="Nose Cone",
         base_radius=None,
-        roughness=None
+        roughness=None,
     ):
         """Creates a nose cone, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position
@@ -1466,7 +1483,7 @@ class Rocket:
         name="Fins",
         roughness=None,
         thickness=None,
-        cross_section=None
+        cross_section=None,
     ):
         """Create a trapezoidal fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1530,7 +1547,7 @@ class Rocket:
         roughness : float, optional
             Average surface roughness height of the fins, in meters. If None,
             defaults to 60e-6 m ("regular paint" finish in OpenRocket).
-        thickness : int, float, optional 
+        thickness : int, float, optional
             Fins thickness in meters. Used in skin friction and pressure drag
             calculations. If None, defaults to 0.003 m (OpenRocket default).
         cross_section : str, optional
@@ -1570,7 +1587,7 @@ class Rocket:
             name,
             roughness=roughness,
             thickness=thickness,
-            cross_section=cross_section
+            cross_section=cross_section,
         )
 
         # Add fin set to the list of aerodynamic surfaces
@@ -1589,7 +1606,7 @@ class Rocket:
         name="Fins",
         roughness=None,
         thickness=None,
-        cross_section=None
+        cross_section=None,
     ):
         """Create an elliptical fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1637,14 +1654,14 @@ class Rocket:
         roughness : float, optional
             Average surface roughness height of the fins, in meters. If None,
             defaults to 60e-6 m ("regular paint" finish in OpenRocket).
-        thickness : int, float, optional 
+        thickness : int, float, optional
             Fins thickness in meters. Used in skin friction and pressure drag
             calculations. If None, defaults to 0.003 m (OpenRocket default).
         cross_section : str, optional
             Shape of the fins cross section. Can be "square", "rounded" or
             "airfoil" (case insensitive). Determines the leading and trailing
             edge drag. If None, defaults to "square" (OpenRocket default).
-        
+
 
         See Also
         --------
@@ -1667,7 +1684,16 @@ class Rocket:
 
         radius = radius if radius is not None else self.radius
         fin_set = EllipticalFins(
-            n, root_chord, span, radius, cant_angle, airfoil, name, roughness=roughness, thickness=thickness, cross_section=cross_section
+            n,
+            root_chord,
+            span,
+            radius,
+            cant_angle,
+            airfoil,
+            name,
+            roughness=roughness,
+            thickness=thickness,
+            cross_section=cross_section,
         )
         self.add_surfaces(fin_set, position)
         return fin_set
@@ -1683,7 +1709,7 @@ class Rocket:
         name="Fins",
         roughness=None,
         thickness=None,
-        cross_section=None
+        cross_section=None,
     ):
         """Create a free form fin set, storing its parameters as part of the
         aerodynamic_surfaces list. Its parameters are the axial position along
@@ -1733,14 +1759,14 @@ class Rocket:
         roughness : float, optional
             Average surface roughness height of the fins, in meters. If None,
             defaults to 60e-6 m ("regular paint" finish in OpenRocket).
-        thickness : int, float, optional 
+        thickness : int, float, optional
             Fins thickness in meters. Used in skin friction and pressure drag
             calculations. If None, defaults to 0.003 m (OpenRocket default).
         cross_section : str, optional
             Shape of the fins cross section. Can be "square", "rounded" or
             "airfoil" (case insensitive). Determines the leading and trailing
             edge drag. If None, defaults to "square" (OpenRocket default).
-        
+
 
         Returns
         -------
@@ -1769,7 +1795,7 @@ class Rocket:
             name,
             roughness=roughness,
             thickness=thickness,
-            cross_section=cross_section
+            cross_section=cross_section,
         )
 
         # Add fin set to the list of aerodynamic surfaces
@@ -2076,6 +2102,60 @@ class Rocket:
             return air_brakes, _controller
         else:
             return air_brakes
+
+    def set_drag_model(self, model="openrocket"):
+        """Compute the drag coefficients from the rocket geometry instead of
+        using the drag curves given in the constructor. Call this method after
+        adding all aerodynamic surfaces. Surfaces added afterwards with the
+        add_* methods update the drag model automatically; after changing a
+        surface attribute, call ``update_drag_model``.
+
+        Parameters
+        ----------
+        model : str, optional
+            Name of the drag model. Currently only "openrocket" is available,
+            which follows the OpenRocket 26.11 Barrowman drag model. Default is
+            "openrocket".
+
+        Returns
+        -------
+        OpenRocketDrag
+            The drag model, also stored in ``Rocket.drag_model``.
+
+        Raises
+        ------
+        ValueError
+            If the model name is unknown or the rocket has no nose cone, body
+            tube or tail.
+
+        Note
+        ----
+        When the Reynolds number is unknown (e.g. Reynolds = 0, as used by
+        ``power_off_drag_by_mach``), a skin friction coefficient of 0.0148 is
+        assumed, as in OpenRocket.
+        """
+        if model not in DRAG_MODELS:
+            raise ValueError(
+                "Unknown drag model '{model}'. Must be one of {DRAG_MODELS}."
+            )
+        self.drag_model = OpenRocketDrag(self)
+        self.power_on_drag_7d = self.drag_model.to_function()
+        self.power_off_drag_7d = self.drag_model.to_function()
+        return self.drag_model
+
+    def update_drag_model(self):
+        """Read the rocket geometry again and update the drag model. Call this
+        method after changing an attribute of a surface that is already part
+        of the rocket, e.g. ``body_tube.length = 2.0``. Surfaces added with
+        the add_* methods update the drag model automatically. Does nothing if
+        no drag model was set with ``set_drag_model``.
+
+        Returns
+        -------
+        None
+        """
+        if self.drag_model is not None:
+            self.drag_model.update_geometry()
 
     def set_rail_buttons(
         self,

@@ -48,7 +48,7 @@ class TrapezoidalFins(Fins):
         Average surface roughness height of the fins, in meters. If None,
         defaults to 60e-6 m ("regular paint" finish in OpenRocket).
     TrapezoidalFins.thickness : int, float, optional
-        Fins thickness in meters. Used in skin friction and pressure drag calculations. 
+        Fins thickness in meters. Used in skin friction and pressure drag calculations.
         If None, defaults to 0.003 m (OpenRocket default).
     TrapezoidalFins.cross_section
         Shape of the fins cross section. Can be "square", "rounded" or
@@ -113,7 +113,7 @@ class TrapezoidalFins(Fins):
         name="Fins",
         roughness=None,
         thickness=None,
-        cross_section=None
+        cross_section=None,
     ):
         """Initialize TrapezoidalFins class.
 
@@ -162,15 +162,15 @@ class TrapezoidalFins(Fins):
             accepting either "radians" or "degrees".
         name : str
             Name of fin set.
-        roughness : float 
+        roughness : float
             Average surface roughness height of the fins, in meters.
-        thickness : int, float 
+        thickness : int, float
             Fins thickness in meters. Used in skin friction and pressure drag
             calculations.
-        cross_section : str 
-            Shape of the fin cross section. Can be "square", "rounded" or "airfoil" (case insensitive). 
+        cross_section : str
+            Shape of the fin cross section. Can be "square", "rounded" or "airfoil" (case insensitive).
             Determines the leading and trailing edge drag.
-                
+
         Returns
         -------
         None
@@ -186,7 +186,7 @@ class TrapezoidalFins(Fins):
             name,
             roughness=roughness,
             thickness=thickness,
-            cross_section=cross_section
+            cross_section=cross_section,
         )
 
         self.geometry = _TrapezoidalGeometry(
@@ -274,5 +274,5 @@ class TrapezoidalFins(Fins):
             sweep_length=data.get("sweep_length"),
             roughness=data.get("roughness"),
             thickness=data.get("thickness"),
-            cross_section=data.get("cross_section")
+            cross_section=data.get("cross_section"),
         )

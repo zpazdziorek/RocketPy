@@ -43,7 +43,7 @@ class EllipticalFin(Fin):
         Average surface roughness height of the fin, in meters. If None,
         defaults to 60e-6 m ("regular paint" finish in OpenRocket).
     EllipticalFin.thickness : int, float, optional
-        Fin thickness in meters. Used in skin friction and pressure drag calculations. 
+        Fin thickness in meters. Used in skin friction and pressure drag calculations.
         If None, defaults to 0.003 m (OpenRocket default).
     EllipticalFin.cross_section : str, optional
         Shape of the fin cross section. Can be "square", "rounded" or
@@ -154,7 +154,7 @@ class EllipticalFin(Fin):
             accepting either "radians" or "degrees".
         name : str
             Name of elliptical fin.
-        roughness : float 
+        roughness : float
             Average surface roughness height of the fin, in meters.
         thickness : int, float
             Fin thickness in meters. Used in skin friction and pressure drag calculations.
@@ -176,7 +176,7 @@ class EllipticalFin(Fin):
             name,
             roughness=roughness,
             thickness=thickness,
-            cross_section=cross_section
+            cross_section=cross_section,
         )
 
         self.geometry = _EllipticalGeometry(self)
@@ -217,5 +217,5 @@ class EllipticalFin(Fin):
             name=data["name"],
             roughness=data.get("roughness"),
             thickness=data.get("thickness"),
-            cross_section=data.get("cross_section")
+            cross_section=data.get("cross_section"),
         )
