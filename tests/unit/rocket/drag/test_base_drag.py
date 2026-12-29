@@ -1,14 +1,15 @@
 import numpy as np
-import pytest 
+import pytest
 
-from rocketpy.rocket.drag.base_drag import(
-    base_drag_coefficient, 
-    body_base_area, 
+from rocketpy.rocket.drag.base_drag import (
+    base_drag_coefficient,
+    body_base_area,
     body_base_drag,
     fin_base_drag,
 )
 
 REFERENCE_AREA = np.pi * 0.0635**2
+
 
 @pytest.mark.parametrize(
     "mach, expected",
@@ -19,12 +20,9 @@ REFERENCE_AREA = np.pi * 0.0635**2
         (2.0, 0.125),
     ],
 )
-
 def test_base_drag_coefficient(mach, expected):
     """Checks the subsonic and supersonic base drag formulas."""
     assert base_drag_coefficient(mach) == pytest.approx(expected)
-
-
 
 
 def test_base_drag_coefficient_is_continuous_at_mach_one():

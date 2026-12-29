@@ -9,6 +9,7 @@ from rocketpy.rocket.aero_surface.fins.fin import Fin
 from rocketpy.rocket.aero_surface.fins.fins import Fins
 from rocketpy.rocket.aero_surface.fins.trapezoidal_fin import TrapezoidalFin
 from rocketpy.rocket.aero_surface.fins.trapezoidal_fins import TrapezoidalFins
+from .pressure_drag import fin_leading_edge_drag, stagnation_pressure_coefficient
 
 from .base_drag import (
     body_base_area,
@@ -31,7 +32,7 @@ class OpenRocketDrag:
     """Computes the drag coefficient of a rocket from the geometry of its
     aerodynamic surfaces, using the OpenRocket 26.11 Barrowman drag model.
 
-    Currently skin friction and base drag are implemented.
+    Currently skin friction, base drag and fin leading edge pressure drag are implemented.
 
     Note
     ----
@@ -142,7 +143,6 @@ class OpenRocketDrag:
                 body_base_area(self._aft_radius(component), next_fore_radius)
             )
 
-
     @staticmethod
     def _max_radius(component):
         """Largest radius of a body component, in meters."""
@@ -194,6 +194,22 @@ class OpenRocketDrag:
             return 8 * fins.root_chord / (3 * np.pi)
         raise NotImplementedError(
             f"Drag of {type(fins).__name__} is not supported yet."
+        )
+
+    @staticmethod
+    def _leading_edge_angle(fins):
+        """Sweep angle of the fin leading edge, measured from the direction
+        perpendicular to the rocket axis, in radians.
+
+        Raises
+        ------
+        NotImplementedError
+            If the leading edge angle of this fin type cannot be computed yet.
+        """
+        if isinstance(fins, (TrapezoidalFins, TrapezoidalFin)):
+            return np.arctan(fins.sweep_length / fins.span)
+        raise NotImplementedError(
+            f"Pressure drag of {type(fins).__name__} if not supported yet."
         )
 
     def length_reynolds(self, diameter_reynolds):
@@ -252,45 +268,73 @@ class OpenRocketDrag:
         )
         return body + fins
 
-
     def base_drag(self, mach, nozzle_exit_area=0.0):
-            """Base drag coefficient of the whole rocket: the exposed aft-facing
-            areas of the body components plus the trailing edges of the fins.
-    
-            Parameters
-            ----------
-            mach : float
-                Free stream Mach number.
-            nozzle_exit_area : float, optional
-                Exit area of the thrusting motor nozzle, in square meters. It is
-                removed from the base area of the last body component only, since
-                the exhaust fills that region while the motor is burning. Use 0
-                when the motor is off. Default is 0.
-    
-            Returns
-            -------
-            float
-                Base drag coefficient, referenced to the rocket reference area.
-            """
-            base_cd = base_drag_coefficient(mach)
-            last = len(self.base_areas) - 1
-    
-            total = 0.0
-            for i, base_area in enumerate(self.base_areas):
-                nozzle = nozzle_exit_area if i == last else 0.0
-                total += body_base_drag(base_cd, base_area, self.reference_area, nozzle)
-    
-            for fins, n, _, _ in self.fin_sets:
-                total += fin_base_drag(
-                    base_cd, 
-                    fins.cross_section,
-                    fins.span,
-                    fins.thickness,
-                    n,
-                    self.reference_area,
-                )
-            return total 
+        """Base drag coefficient of the whole rocket: the exposed aft-facing
+        areas of the body components plus the trailing edges of the fins.
 
+        Parameters
+        ----------
+        mach : float
+            Free stream Mach number.
+        nozzle_exit_area : float, optional
+            Exit area of the thrusting motor nozzle, in square meters. It is
+            removed from the base area of the last body component only, since
+            the exhaust fills that region while the motor is burning. Use 0
+            when the motor is off. Default is 0.
+
+        Returns
+        -------
+        float
+            Base drag coefficient, referenced to the rocket reference area.
+        """
+        base_cd = base_drag_coefficient(mach)
+        last = len(self.base_areas) - 1
+
+        total = 0.0
+        for i, base_area in enumerate(self.base_areas):
+            nozzle = nozzle_exit_area if i == last else 0.0
+            total += body_base_drag(base_cd, base_area, self.reference_area, nozzle)
+
+        for fins, n, _, _ in self.fin_sets:
+            total += fin_base_drag(
+                base_cd,
+                fins.cross_section,
+                fins.span,
+                fins.thickness,
+                n,
+                self.reference_area,
+            )
+        return total
+
+    def pressure_drag(self, mach):
+        """Pressure drag coefficient of the whole rocket. Currently only the
+        fin leading edges are included; body components are added in a later
+        step.
+
+        Parameters
+        ----------
+        mach : float
+            Free stream Mach number.
+
+        Returns
+        -------
+        float
+            Pressure drag coefficient, referenced to the rocket reference area.
+        """
+        stagnation_cd = stagnation_pressure_coefficient(mach)
+        total = 0.0
+        for fins, n, _, _ in self.fin_sets:
+            total += fin_leading_edge_drag(
+                mach,
+                stagnation_cd,
+                fins.cross_section,
+                self._leading_edge_angle(fins),
+                fins.span,
+                fins.thickness,
+                n,
+                self.reference_area,
+            )
+            return total
 
     def __call__(self, alpha, beta, mach, reynolds, pitch_rate, yaw_rate, roll_rate):
         """Drag coefficient with the 7-argmuent signature used by ``Rocket.power_off_drag_7d`` and ``Rocket.power_on_drag_7d``.
@@ -310,10 +354,13 @@ class OpenRocketDrag:
          Returns
          -------
          float
-             Drag coefficient: skin fricition drag plus base drag.
+             Drag coefficient: skin fricition, pressure and base drag.
         """
-        return self.friction_drag(mach, self.length_reynolds(reynolds)) + self.base_drag(mach)
-
+        return (
+            self.friction_drag(mach, self.length_reynolds(reynolds))
+            + self.pressure_drag(mach)
+            + self.base_drag(mach)
+        )
 
     def to_function(self):
         """Return the drag coefficient as a 7-input ``Function``.
@@ -336,4 +383,3 @@ class OpenRocketDrag:
             ],
             ["Drag Coefficient"],
         )
-

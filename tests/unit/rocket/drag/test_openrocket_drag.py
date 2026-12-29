@@ -86,13 +86,13 @@ def test_friction_drag_matches_openrocket(reference_drag, row):
     assert result == pytest.approx(reference["cd_friction"], abs=1e-3)
 
 
-
 @pytest.mark.parametrize("orientation", ["tail_to_nose", "nose_to_tail"])
 def test_body_components_sorted_from_nose(orientation):
     """The nose cone comes frist, whatever the coordinate system orientation
     and even if it was added the body tube."""
     drag = OpenRocketDrag(build_reference_rocket(orientation))
     assert isinstance(drag.body_components[0][1], NoseCone)
+
 
 def test_base_area(reference_drag):
     """The nose cone is covered by the body tube and the body tube exposes its whole aft end."""
@@ -117,6 +117,7 @@ def test_friction_plus_base_drag_matches_openrocket(reference_drag, row):
     expected = reference["cd_friction"] + reference["cd_base"]
     assert result == pytest.approx(expected, abs=2e-3)
 
+
 def test_base_drag_nozzle_exit_area(reference_drag):
     """The nozzle exit area lowers the base drag by base_cd * area / A_ref."""
     mach, nozzle = 0.5, 0.002
@@ -125,17 +126,22 @@ def test_base_drag_nozzle_exit_area(reference_drag):
     assert reference_drag.base_drag(mach, nozzle) == pytest.approx(
         reference_drag.base_drag(mach) - reduction
     )
+
+
 def test_call_uses_diameter_reynolds(reference_drag):
     """The 7-argument call converts the diameter Reynolds number to the length
     Reynolds number before computing the drag."""
     length_reynolds = 2e7
     diameter_reynolds = length_reynolds * 2 * RADIUS / reference_drag.length
-    expected = reference_drag.friction_drag(
-        0.5, length_reynolds
-    ) + reference_drag.base_drag(0.5)
+    expected = (
+        reference_drag.friction_drag(0.5, length_reynolds)
+        + reference_drag.pressure_drag(0.5)
+        + reference_drag.base_drag(0.5)
+    )
     assert reference_drag(0, 0, 0.5, diameter_reynolds, 0, 0, 0) == pytest.approx(
         expected
     )
+
 
 def test_to_function_has_seven_inputs(reference_drag):
     """The Function returned can be used as a Rocket drag input."""
@@ -155,3 +161,23 @@ def test_rocket_without_body_raises():
     )
     with pytest.raises(ValueError):
         OpenRocketDrag(rocket)
+
+
+@pytest.mark.parametrize("row", range(0, 394, 25))
+def test_pressure_drag_matches_openrocket(reference_drag, row):
+    """Compares the pressure drag with OpenRocket 26.11.beta.01."""
+    reference = pd.read_csv(REFERENCE_CSV).iloc[row]
+    result = reference_drag.pressure_drag(reference["mach"])
+    assert result == pytest.approx(reference["cd_pressure"], abs=1e-3)
+
+
+@pytest.mark.parametrize("row", range(0, 394, 25))
+def test_total_drag_matches_openrocket(reference_drag, row):
+    """The total drag coefficient matches OpenRocket 26.11.beta.01."""
+    reference = pd.read_csv(REFERENCE_CSV).iloc[row]
+    result = (
+        reference_drag.friction_drag(reference["mach"], reference["reynolds"])
+        + reference_drag.pressure_drag(reference["mach"])
+        + reference_drag.base_drag(reference["mach"])
+    )
+    assert result == pytest.approx(reference["cd"], abs=2e-3)
